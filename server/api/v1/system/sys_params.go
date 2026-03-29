@@ -1,6 +1,8 @@
 package system
 
 import (
+	"net/http"
+
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/common/response"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
@@ -168,4 +170,40 @@ func (sysParamsApi *SysParamsApi) GetSysParam(c *gin.Context) {
 		return
 	}
 	response.OkWithDetailed(params, "获取成功", c)
+}
+
+func (sysParamsApi *SysParamsApi) GetSingBoxmConfig(c *gin.Context) {
+
+	c.JSON(http.StatusOK, gin.H{
+		"outbounds": []gin.H{
+			{
+				"tag":         "vless+grpc+reality-evcv3q4q",
+				"type":        "vless",
+				"server":      "a01.czvps.top",
+				"server_port": 40394,
+				"uuid":        "6617d11b-85a0-46b4-a995-319a7990ac20",
+
+				"tls": gin.H{
+					"enabled":     true,
+					"server_name": "yahoo.com",
+					"insecure":    false,
+
+					"reality": gin.H{
+						"enabled":    true,
+						"public_key": "WKdreNxVUKpQeCYZq3xDtqNUbrIpgnTXYLDC92iMi38",
+						"short_id":   "2d",
+					},
+
+					"utls": gin.H{
+						"enabled":     true,
+						"fingerprint": "chrome",
+					},
+				},
+
+				"transport": gin.H{
+					"type": "grpc",
+				},
+			},
+		},
+	})
 }

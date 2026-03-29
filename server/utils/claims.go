@@ -9,6 +9,7 @@ import (
 	systemReq "github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 )
 
 func ClearToken(c *gin.Context) {
@@ -42,14 +43,20 @@ func SetToken(c *gin.Context, token string, maxAge int) {
 func GetToken(c *gin.Context) string {
 	token := c.Request.Header.Get("x-token")
 	if token == "" {
-		j := NewJWT()
-		token, _ = c.Cookie("x-token")
-		claims, err := j.ParseToken(token)
-		if err != nil {
-			global.GVA_LOG.Error("重新写入cookie token失败,未能成功解析token,请检查请求头是否存在x-token且claims是否为规定结构")
-			return token
+		// 2️⃣ 再从 Query 参数取
+		token = c.Query("x-token")
+		global.GVA_LOG.Info("从 Query 参数取token,", zap.String("token", token))
+		if token == "" {
+
+			j := NewJWT()
+			token, _ = c.Cookie("x-token")
+			claims, err := j.ParseToken(token)
+			if err != nil {
+				global.GVA_LOG.Error("重新写入cookie token失败,未能成功解析token,请检查请求头是否存在x-token且claims是否为规定结构")
+				return token
+			}
+			SetToken(c, token, int(claims.ExpiresAt.Unix()-time.Now().Unix()))
 		}
-		SetToken(c, token, int(claims.ExpiresAt.Unix()-time.Now().Unix()))
 	}
 	return token
 }
